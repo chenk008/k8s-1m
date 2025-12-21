@@ -32,12 +32,6 @@ func main() {
 	klog.InitFlags(flag.CommandLine)
 	flag.Parse()
 
-	cfg, err := clientcmd.BuildConfigFromFlags("", kubeconfig)
-	if err != nil {
-		klog.Error(err)
-		return
-	}
-
 	wg := sync.WaitGroup{}
 
 	// watch pod
@@ -52,6 +46,11 @@ func main() {
 				}
 			}()
 			defer wg.Done()
+			cfg, err := clientcmd.BuildConfigFromFlags("", kubeconfig)
+			if err != nil {
+				klog.Error(err)
+				return
+			}
 			if newTransport {
 				tlsConfig, err := restclient.TLSConfigFor(cfg)
 				if err != nil {
